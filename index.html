@@ -1,136 +1,825 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>사이버 이베이더 (Cyber Evader) - 정훈 게임즈</title>
+    <title>언양고 정보동아리 황정훈 Portfolio & Game</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome -->
+    <script>
+        // Tailwind 다크모드 클래스 활성화 설정
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <!-- Font Awesome (아이콘용) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
-            background-color: #030712;
-            overflow: hidden;
-            touch-action: none; /* 모바일에서 원치 않는 스크롤 방지 */
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
         }
         .font-orbitron {
             font-family: 'Orbitron', sans-serif;
         }
-        /* 네온 글로우 스타일 */
-        .neon-glow-blue {
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
-            border: 1px solid rgba(59, 130, 246, 0.8);
+        /* 네온 효과 - 다크 모드 전용 */
+        .dark .neon-text-blue {
+            text-shadow: 0 0 5px rgba(59, 130, 246, 0.5), 0 0 15px rgba(59, 130, 246, 0.7);
         }
-        .neon-text-green {
-            text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+        .dark .neon-text-purple {
+            text-shadow: 0 0 5px rgba(168, 85, 247, 0.5), 0 0 15px rgba(168, 85, 247, 0.7);
         }
-        .neon-text-red {
-            text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        .dark .neon-border {
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), inset 0 0 10px rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+        .dark .neon-border-purple {
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3), inset 0 0 10px rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+        }
+
+        /* 라이트 모드용 부드러운 네온 효과 */
+        .neon-text-blue {
+            text-shadow: 0 0 5px rgba(59, 130, 246, 0.2);
+            transition: text-shadow 0.5s ease;
+        }
+        
+        /* 그라데이션 배경 애니메이션 - 테마 전환 대응 */
+        .grad-bg {
+            background: linear-gradient(-45deg, #f1f5f9, #e0e7ff, #f8fafc, #faf5ff);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            transition: background 0.5s ease;
+        }
+        .dark .grad-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #020617, #111827);
+            background-size: 400% 400%;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        /* 파티클 캔버스 */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #a855f7;
+        }
+
+        /* 게임 전용 네온 글로우 스타일 */
+        .game-neon-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            border: 2px solid rgba(59, 130, 246, 0.4);
+        }
+        .dark .game-neon-glow {
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.6);
+            border: 2px solid rgba(59, 130, 246, 0.8);
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-between min-h-screen p-4 text-white select-none">
+<body class="grad-bg min-h-screen relative text-slate-800 dark:text-slate-100 transition-colors duration-500">
 
-    <!-- 상단 헤더 -->
-    <header class="w-full max-w-md flex justify-between items-center z-10 py-2">
-        <div>
-            <span class="text-xs text-blue-400 font-orbitron font-semibold tracking-wider">EONYANG HIGH SCHOOL INFO CLUB</span>
-            <h1 class="text-xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 font-orbitron">
-                CYBER EVADER
-            </h1>
-        </div>
-        <!-- 최고 점수 기록 -->
-        <div class="text-right">
-            <span class="text-[10px] text-gray-500 font-orbitron">HIGH SCORE</span>
-            <div id="high-score-val" class="font-orbitron text-sm font-bold text-yellow-400">0</div>
-        </div>
-    </header>
+    <!-- 뒷배경 파티클 캔버스 -->
+    <canvas id="particle-canvas"></canvas>
 
-    <!-- 게임 화면 영역 -->
-    <main class="relative w-full max-w-md flex-1 flex items-center justify-center">
-        <!-- 메인 게임 캔버스 -->
-        <div class="relative w-full h-full max-h-[65vh] aspect-[3/4] bg-slate-950 rounded-2xl overflow-hidden neon-glow-blue">
-            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
-
-            <!-- 시작 화면 오버레이 -->
-            <div id="start-screen" class="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-6 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-3xl mb-4 animate-pulse">
-                    <i class="fa-solid fa-shuttle-space"></i>
-                </div>
-                <h2 class="text-2xl font-black font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2">
-                    NEON GLITCH EVADER
-                </h2>
-                <p class="text-xs text-gray-400 mb-6 leading-relaxed">
-                    빨간색 <span class="text-red-400 font-semibold">보안 방화벽</span>을 피하고,<br>
-                    초록색 <span class="text-emerald-400 font-semibold">데이터 패킷</span>을 획득하여 분석 점수를 높이세요!
-                </p>
-                <button id="start-btn" class="px-8 py-3 bg-blue-600 hover:bg-blue-500 font-bold font-orbitron rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">
-                    START PLAY
-                </button>
-                <div class="mt-6 text-[10px] text-gray-500">
-                    <p class="hidden sm:block">조작법: 좌우 방향키 (←, →) 또는 A/D 키</p>
-                    <p class="sm:hidden">조작법: 화면 터치 이동 또는 하단 터치 버튼</p>
-                </div>
-            </div>
-
-            <!-- 게임오버 화면 오버레이 (히든 기본) -->
-            <div id="gameover-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center hidden">
-                <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 text-3xl mb-4">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <h2 class="text-2xl font-black font-orbitron text-red-500 neon-text-red mb-1">
-                    SYSTEM CORRUPTED
-                </h2>
-                <p class="text-xs text-gray-500 mb-4 font-orbitron">FIREWALL INTERCEPTION DETECTED</p>
+    <!-- 네비게이션 바 -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-white/80 dark:bg-[#0b0f19]/80 backdrop-blur-md border-b border-slate-200/60 dark:border-blue-900/40 px-6 py-4 transition-colors duration-500">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="#" class="font-orbitron text-xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-600 dark:from-blue-400 dark:to-purple-500">
+                JEONGHUN.LOG
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-medium items-center">
+                <a href="#about" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">소개</a>
+                <a href="#skills" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">기술 스택</a>
+                <a href="#projects" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">프로젝트</a>
+                <a href="#arcade" class="text-blue-600 dark:text-blue-400 font-bold hover:text-blue-500 transition-colors"><i class="fa-solid fa-gamepad mr-1"></i> 게임 플레이</a>
+                <a href="#timeline" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">동아리 활동</a>
+                <a href="#chatbot" class="text-purple-600 dark:text-purple-300 hover:text-purple-500 dark:hover:text-purple-400 transition-colors"><i class="fa-solid fa-robot mr-1"></i> AI 정훈봇</a>
                 
-                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 w-48 mb-6">
-                    <div class="text-xs text-gray-400">최종 획득 데이터</div>
-                    <div id="final-score" class="text-2xl font-black text-emerald-400 font-orbitron mt-1">0 KB</div>
-                </div>
-
-                <button id="restart-btn" class="px-8 py-3 bg-purple-600 hover:bg-purple-500 font-bold font-orbitron rounded-xl shadow-lg shadow-purple-500/30 transition-all transform hover:scale-105">
-                    SYSTEM REBOOT
+                <!-- 데스크톱 테마 토글 버튼 -->
+                <button id="theme-toggle-btn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-800" aria-label="테마 변경">
+                    <i id="theme-toggle-icon" class="fa-solid fa-sun text-yellow-500"></i>
+                </button>
+            </div>
+            
+            <div class="flex items-center space-x-4 md:hidden">
+                <!-- 모바일 테마 토글 버튼 -->
+                <button id="theme-toggle-btn-mobile" class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all flex items-center justify-center border border-slate-200 dark:border-slate-800" aria-label="테마 변경">
+                    <i id="theme-toggle-icon-mobile" class="fa-solid fa-sun text-yellow-500"></i>
+                </button>
+                <!-- 모바일 메뉴 버튼 -->
+                <button class="text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white" id="mobile-menu-btn">
+                    <i class="fa-solid fa-bars text-xl"></i>
                 </button>
             </div>
         </div>
-    </main>
+        <!-- 모바일 메뉴 목록 -->
+        <div class="hidden md:hidden mt-4 flex flex-col space-y-3 pb-2 text-center" id="mobile-menu">
+            <a href="#about" class="block py-2 hover:bg-slate-100 dark:hover:bg-blue-950/40 rounded">소개</a>
+            <a href="#skills" class="block py-2 hover:bg-slate-100 dark:hover:bg-blue-950/40 rounded">기술 스택</a>
+            <a href="#projects" class="block py-2 hover:bg-slate-100 dark:hover:bg-blue-950/40 rounded">프로젝트</a>
+            <a href="#arcade" class="block py-2 text-blue-500 font-bold hover:bg-slate-100 dark:hover:bg-blue-950/40 rounded">게임 플레이</a>
+            <a href="#timeline" class="block py-2 hover:bg-slate-100 dark:hover:bg-blue-950/40 rounded">동아리 활동</a>
+            <a href="#chatbot" class="block py-2 text-purple-600 dark:text-purple-300 hover:bg-slate-100 dark:hover:bg-purple-950/40 rounded">AI 정훈봇</a>
+        </div>
+    </nav>
 
-    <!-- 모바일 전용 터치 컨트롤러 및 하단 UI -->
-    <footer class="w-full max-w-md flex flex-col items-center space-y-4 py-2">
-        
-        <!-- 실시간 인게임 정보 -->
-        <div class="w-full flex justify-between items-center px-4">
-            <div class="flex items-center space-x-2">
-                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-                <span class="text-xs text-gray-400 font-orbitron">STAGE <span id="stage-val">1</span></span>
+    <!-- 메인 컨텐츠 영역 -->
+    <div class="relative z-10 pt-20">
+
+        <!-- 히어로 섹션 -->
+        <header class="min-h-[85vh] flex flex-col justify-center items-center text-center px-4 relative">
+            <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-72 h-72 bg-blue-500/10 dark:bg-blue-500/5 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 left-1/3 w-96 h-96 bg-purple-500/10 dark:bg-purple-500/5 rounded-full blur-3xl"></div>
+
+            <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-blue-50/80 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-500/30 text-xs text-blue-600 dark:text-blue-300 font-semibold tracking-wider uppercase font-orbitron">
+                <i class="fa-solid fa-school mr-1"></i> EONYANG HIGH SCHOOL • INFO CLUB
             </div>
-            <div class="text-right">
-                <span class="text-xs text-gray-400 font-orbitron">DATA CAPTURE: <span id="score-val" class="font-bold text-emerald-400 text-sm">0 KB</span></span>
+            
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-6">
+                안녕하세요, <br class="sm:hidden">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-500 neon-text-blue">
+                    황정훈
+                </span>입니다.
+            </h1>
+            
+            <p class="text-slate-600 dark:text-gray-400 max-w-xl text-base sm:text-lg mb-8 font-light leading-relaxed">
+                언양고등학교 1학년 정보동아리 소속입니다.<br>
+                아이디어를 실제 코드로 구현하고, 새로운 기술을 탐구하는 것을 좋아합니다. 미래를 바꿀 혁신적인 소프트웨어를 만드는 것이 꿈입니다.
+            </p>
+
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <a href="#arcade" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all duration-300 transform hover:-translate-y-1 shadow-lg shadow-blue-500/20 flex items-center justify-center">
+                    <i class="fa-solid fa-gamepad mr-2"></i> 게임 시작하기
+                </a>
+                <a href="#projects" class="px-8 py-3.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold rounded-xl transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center">
+                    <i class="fa-solid fa-code mr-2"></i> 프로젝트 구경하기
+                </a>
+            </div>
+
+            <!-- 아래로 가기 유도 화살표 -->
+            <div class="absolute bottom-8 animate-bounce">
+                <a href="#about" class="text-slate-400 hover:text-blue-500 dark:hover:text-blue-400 transition-colors">
+                    <i class="fa-solid fa-chevron-down text-2xl"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- 프로필 / 소개 섹션 -->
+        <section id="about" class="py-20 px-4 max-w-6xl mx-auto scroll-mt-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- 아바타 및 기본 정보 -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="relative group">
+                        <div class="absolute -inset-1.5 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full blur opacity-40 dark:opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                        <!-- 프로필 더미 캐릭터 -->
+                        <div class="relative w-56 h-56 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center border-4 border-slate-100 dark:border-slate-800 overflow-hidden shadow-md">
+                            <svg class="w-40 h-40 text-blue-500 dark:text-blue-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mt-6 text-slate-800 dark:text-gray-100">황정훈 (Hwang Jeong-hun)</h3>
+                    <p class="text-blue-600 dark:text-blue-400 text-sm font-orbitron mt-1">@Ulsan Eonyang High School</p>
+                    
+                    <div class="flex space-x-4 mt-6">
+                        <a href="https://github.com" target="_blank" class="w-10 h-10 rounded-lg bg-white dark:bg-slate-800/80 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-all border border-slate-200 dark:border-slate-700/50 shadow-sm">
+                            <i class="fa-brands fa-github text-lg"></i>
+                        </a>
+                        <a href="mailto:jeonghun@example.com" class="w-10 h-10 rounded-lg bg-white dark:bg-slate-800/80 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-all border border-slate-200 dark:border-slate-700/50 shadow-sm">
+                            <i class="fa-solid fa-envelope text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 상세 설명 -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <span class="text-sm text-blue-600 dark:text-blue-400 font-orbitron font-semibold uppercase">My Story</span>
+                        <h2 class="text-3xl font-extrabold mt-1 text-slate-800 dark:text-gray-100">코드로 미래를 그려가는 고등학생 개발자</h2>
+                    </div>
+                    
+                    <p class="text-slate-600 dark:text-gray-300 leading-relaxed text-sm sm:text-base">
+                        중학생 때 처음으로 프로그래밍의 매력을 접한 후, 고등학교에 입학하여 곧바로 <strong>정보동아리</strong>에 가입했습니다. 
+                        단순히 배우는 것에 그치지 않고, 우리 일상의 불편함을 해결해 주는 소프트웨어를 직접 디자인하고 개발하는 데 가치를 둡니다.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
+                        <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start space-x-3 transition-colors duration-500">
+                            <div class="p-2.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 dark:text-gray-200">관심 분야</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">웹 기술, 인공지능 기초, 게임 개발, 알고리즘 분석</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm flex items-start space-x-3 transition-colors duration-500">
+                            <div class="p-2.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                                <i class="fa-solid fa-rocket"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-700 dark:text-gray-200">동아리 내 역할</h4>
+                                <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">웹 사이트 제작 메인 개발, 알고리즘 스터디 진행</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 기술 스택 섹션 -->
+        <section id="skills" class="py-20 bg-slate-100/40 dark:bg-slate-950/40 border-y border-slate-200/80 dark:border-slate-900/60 scroll-mt-20 transition-colors duration-500">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-center max-w-xl mx-auto mb-16">
+                    <h2 class="text-3xl font-extrabold tracking-tight text-slate-800 dark:text-gray-100">기술 능력치 <span class="text-blue-600 dark:text-blue-400 font-orbitron">STACKS</span></h2>
+                    <p class="text-slate-500 dark:text-gray-400 mt-2 text-sm">정보동아리 활동 및 개인 학습을 통해 다져온 기술 스택입니다.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Front-End -->
+                    <div class="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-500/50 dark:hover:border-blue-500/50 shadow-sm transition-all duration-300">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="p-3 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                                <i class="fa-solid fa-layer-group text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-gray-100">Front-End</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">HTML5 / CSS3</span>
+                                    <span class="text-blue-600 dark:text-blue-400">85%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-500 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">Tailwind CSS (UI)</span>
+                                    <span class="text-blue-600 dark:text-blue-400">80%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-500 rounded-full" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">JavaScript</span>
+                                    <span class="text-blue-600 dark:text-blue-400">70%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-500 rounded-full" style="width: 70%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Languages -->
+                    <div class="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-purple-500/50 dark:hover:border-purple-500/50 shadow-sm transition-all duration-300">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="p-3 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                                <i class="fa-solid fa-code text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-gray-100">Core Languages</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">Python (알고리즘)</span>
+                                    <span class="text-purple-600 dark:text-purple-400">80%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-purple-500 rounded-full" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">C++ (동아리 기초학습)</span>
+                                    <span class="text-purple-600 dark:text-purple-400">55%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-purple-500 rounded-full" style="width: 55%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tools & Co-work -->
+                    <div class="p-6 rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-teal-500/50 dark:hover:border-teal-500/50 shadow-sm transition-all duration-300">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="p-3 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                                <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-800 dark:text-gray-100">Tools & ETC</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">Git / GitHub</span>
+                                    <span class="text-teal-600 dark:text-teal-400">65%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-teal-500 rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-600 dark:text-gray-300">Figma (디자인 및 기획)</span>
+                                    <span class="text-teal-600 dark:text-teal-400">75%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-teal-500 rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 프로젝트 섹션 -->
+        <section id="projects" class="py-20 max-w-6xl mx-auto px-4 scroll-mt-20">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12">
+                <div>
+                    <span class="text-sm text-blue-600 dark:text-blue-400 font-orbitron font-semibold uppercase">My Creations</span>
+                    <h2 class="text-3xl font-extrabold mt-1 text-slate-800 dark:text-gray-100">정훈의 스포트라이트 프로젝트</h2>
+                </div>
+                <!-- 필터 버튼 -->
+                <div class="flex space-x-2 mt-4 md:mt-0" id="filter-buttons">
+                    <button class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500 transition-colors" data-filter="all">전체</button>
+                    <button class="px-4 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-gray-400 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors" data-filter="web">웹사이트</button>
+                    <button class="px-4 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-gray-400 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors" data-filter="algo">알고리즘/기타</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
+                <!-- 프로젝트 1 -->
+                <div class="project-card group rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 overflow-hidden hover:-translate-y-2 transition-all duration-300 shadow-sm" data-category="web">
+                    <div class="h-44 bg-gradient-to-br from-indigo-100 to-slate-100 dark:from-indigo-900 dark:to-slate-900 flex items-center justify-center p-6 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-blue-500/5 dark:bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <i class="fa-solid fa-utensils text-5xl text-blue-500 dark:text-blue-400 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-blue-600 dark:text-blue-400 font-orbitron">HTML/JS • Web</span>
+                        <h3 class="text-xl font-bold mt-1 text-slate-800 dark:text-gray-100">언양고 급식&학사 일정 도우미</h3>
+                        <p class="text-slate-500 dark:text-gray-400 text-sm mt-2 line-clamp-2">
+                            우리 학교의 오늘 급식 정보와 다가오는 시험 일정, 학사 이벤트를 실시간으로 확인하는 대시보드 웹 서비스입니다.
+                        </p>
+                        <div class="flex justify-between items-center mt-6">
+                            <span class="text-xs text-slate-400 dark:text-gray-500">2026. 04</span>
+                            <button onclick="openProjectModal(1)" class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 font-semibold flex items-center">
+                                자세히 보기 <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 프로젝트 2 -->
+                <div class="project-card group rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 overflow-hidden hover:-translate-y-2 transition-all duration-300 shadow-sm" data-category="web">
+                    <div class="h-44 bg-gradient-to-br from-purple-100 to-slate-100 dark:from-purple-900 dark:to-slate-900 flex items-center justify-center p-6 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-purple-500/5 dark:bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <i class="fa-solid fa-school text-5xl text-purple-500 dark:text-purple-400 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-purple-600 dark:text-purple-400 font-orbitron">Figma • UX/UI</span>
+                        <h3 class="text-xl font-bold mt-1 text-slate-800 dark:text-gray-100">동아리 예약 & 매칭 모바일 앱</h3>
+                        <p class="text-slate-500 dark:text-gray-400 text-sm mt-2 line-clamp-2">
+                            교내 특별실 대여 및 타 동아리와의 연합 프로젝트 매칭을 쉽게 도와주는 앱의 UI/UX 프로토타입입니다.
+                        </p>
+                        <div class="flex justify-between items-center mt-6">
+                            <span class="text-xs text-slate-400 dark:text-gray-500">2026. 05</span>
+                            <button onclick="openProjectModal(2)" class="text-sm text-purple-600 dark:text-purple-400 hover:text-purple-500 dark:hover:text-purple-300 font-semibold flex items-center">
+                                자세히 보기 <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 프로젝트 3 -->
+                <div class="project-card group rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 overflow-hidden hover:-translate-y-2 transition-all duration-300 shadow-sm" data-category="algo">
+                    <div class="h-44 bg-gradient-to-br from-emerald-100 to-slate-100 dark:from-emerald-900 dark:to-slate-900 flex items-center justify-center p-6 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-emerald-500/5 dark:bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <i class="fa-solid fa-terminal text-5xl text-emerald-500 dark:text-emerald-400 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-600 dark:text-emerald-400 font-orbitron">Python • Algorithm</span>
+                        <h3 class="text-xl font-bold mt-1 text-slate-800 dark:text-gray-100">문제 풀이 자동화 크롤러</h3>
+                        <p class="text-slate-500 dark:text-gray-400 text-sm mt-2 line-clamp-2">
+                            주요 알고리즘 사이트(백준 등)의 동아리 멤버 랭킹 데이터를 실시간으로 트래킹하여 슬랙 채널에 브리핑해 주는 파이썬 기반 스크립트입니다.
+                        </p>
+                        <div class="flex justify-between items-center mt-6">
+                            <span class="text-xs text-slate-400 dark:text-gray-500">2026. 05</span>
+                            <button onclick="openProjectModal(3)" class="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 font-semibold flex items-center">
+                                자세히 보기 <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [신규 통합] 사이버 아케이드 게임 섹션 -->
+        <section id="arcade" class="py-20 bg-slate-950/20 dark:bg-slate-950/50 border-y border-slate-200 dark:border-slate-900/60 scroll-mt-20 transition-colors duration-500">
+            <div class="max-w-4xl mx-auto px-4 flex flex-col items-center">
+                <div class="text-center mb-10 max-w-xl">
+                    <span class="text-sm text-blue-600 dark:text-blue-400 font-orbitron font-semibold uppercase">PLAY ON WEB</span>
+                    <h2 class="text-3xl font-extrabold mt-1 text-slate-800 dark:text-gray-100">정훈 게임 아케이드</h2>
+                    <p class="text-slate-500 dark:text-gray-400 mt-2 text-sm">정보동아리 연구용으로 제작된 인터랙티브 미니 게임입니다. 보안 방화벽을 피해 데이터를 수집하세요!</p>
+                </div>
+
+                <!-- 게임기 콘솔 프레임 -->
+                <div class="relative w-full max-w-md bg-slate-900 dark:bg-slate-950 p-4 rounded-3xl game-neon-glow transition-all duration-500">
+                    <!-- 스피커 & 상태 바 -->
+                    <div class="flex justify-between items-center px-4 pb-3 border-b border-slate-800 text-slate-400">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span class="text-[10px] font-orbitron font-bold">INFO CABINET V1.0</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-500 font-orbitron mr-1">HIGH:</span>
+                            <span id="game-high-score-val" class="font-orbitron text-xs font-bold text-yellow-400">0 KB</span>
+                        </div>
+                    </div>
+
+                    <!-- 실제 플레이용 게임 캔버스 박스 -->
+                    <div class="relative w-full aspect-[3/4] bg-black rounded-2xl overflow-hidden my-4 border border-slate-800">
+                        <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                        <!-- 시작 화면 오버레이 -->
+                        <div id="start-screen" class="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-6 text-center z-20">
+                            <div class="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-2xl mb-4 animate-bounce">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <h2 class="text-xl font-black font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-1">
+                                CYBER EVADER
+                            </h2>
+                            <p class="text-xs text-gray-400 mb-6 leading-relaxed">
+                                빨간 <span class="text-red-400 font-semibold">방화벽</span>을 피하고,<br>
+                                초록 <span class="text-emerald-400 font-semibold">패킷</span>을 흡수해 점수를 높이세요!
+                            </p>
+                            <button id="start-btn" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 font-bold font-orbitron text-xs text-white rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">
+                                BOOT SYSTEM (START)
+                            </button>
+                        </div>
+
+                        <!-- 게임오버 화면 오버레이 -->
+                        <div id="gameover-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center z-20 hidden">
+                            <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 text-2xl mb-3">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <h2 class="text-lg font-black font-orbitron text-red-500 mb-1">
+                                CRITICAL FAILURE
+                            </h2>
+                            <p class="text-[10px] text-gray-500 mb-3 font-orbitron">SECURITY BREACH DETECTED</p>
+                            
+                            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 w-40 mb-5">
+                                <div class="text-[10px] text-gray-400">데이터 수집량</div>
+                                <div id="final-score" class="text-lg font-black text-emerald-400 font-orbitron">0 KB</div>
+                            </div>
+
+                            <button id="restart-btn" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 font-bold font-orbitron text-xs text-white rounded-xl shadow-lg shadow-purple-500/30 transition-all transform hover:scale-105">
+                                REBOOT CORE
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 인게임 상태 정보 바 -->
+                    <div class="flex justify-between items-center px-2 py-1 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+                        <span class="text-gray-400 font-orbitron">STAGE <span id="game-stage-val" class="font-bold text-blue-400">1</span></span>
+                        <span class="text-gray-400 font-orbitron">SCORE: <span id="game-score-val" class="font-bold text-emerald-400">0 KB</span></span>
+                    </div>
+
+                    <!-- 아케이드 콘솔 하단 조이스틱 및 패드 조작부 -->
+                    <div class="mt-4 pt-4 border-t border-slate-800/80 flex space-x-3">
+                        <button id="ctrl-left" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 active:bg-blue-900 active:border-blue-500 border border-slate-700 rounded-xl flex items-center justify-center text-lg text-blue-400 transition-all" aria-label="왼쪽 이동">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <button id="ctrl-right" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 active:bg-blue-900 active:border-blue-500 border border-slate-700 rounded-xl flex items-center justify-center text-lg text-blue-400 transition-all" aria-label="오른쪽 이동">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-[9px] text-center text-slate-500 mt-3 font-mono">
+                        키보드 조작: 좌우 방향키 (←, →) 또는 A / D 키
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 활동 타임라인 섹션 -->
+        <section id="timeline" class="py-20 bg-slate-100/40 dark:bg-slate-950/40 border-y border-slate-200/80 dark:border-slate-900/60 scroll-mt-20 transition-colors duration-500">
+            <div class="max-w-4xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <span class="text-sm text-blue-600 dark:text-blue-400 font-orbitron font-semibold uppercase">My Journey</span>
+                    <h2 class="text-3xl font-extrabold mt-1 text-slate-800 dark:text-gray-100">언양고 정보동아리 활동기</h2>
+                </div>
+
+                <!-- 타임라인 -->
+                <div class="relative border-l border-slate-300 dark:border-slate-800 ml-4 md:ml-32">
+                    
+                    <!-- 아이템 1 -->
+                    <div class="mb-10 relative pl-8 md:pl-0">
+                        <div class="hidden md:block absolute -left-32 top-1 text-sm font-semibold text-blue-600 dark:text-blue-400 font-orbitron">2026. 03</div>
+                        <div class="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-blue-500 ring-4 ring-blue-100 dark:ring-blue-950"></div>
+                        <div class="p-5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <span class="md:hidden block text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">2026. 03</span>
+                            <h4 class="font-bold text-lg text-slate-800 dark:text-gray-200">언양고등학교 및 정보동아리 입부</h4>
+                            <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                                높은 경쟁률을 뚫고 언양고등학교 최고의 IT 인재들이 모인 정보동아리에 신입 부원으로 합격했습니다. C++ 기초 알고리즘 트레이닝을 시작했습니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 아이템 2 -->
+                    <div class="mb-10 relative pl-8 md:pl-0">
+                        <div class="hidden md:block absolute -left-32 top-1 text-sm font-semibold text-blue-600 dark:text-blue-400 font-orbitron">2026. 04</div>
+                        <div class="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-blue-500 ring-4 ring-blue-100 dark:ring-blue-950"></div>
+                        <div class="p-5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <span class="md:hidden block text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">2026. 04</span>
+                            <h4 class="font-bold text-lg text-slate-800 dark:text-gray-200">교내 아이디어 톤 및 HTML/CSS 마스터</h4>
+                            <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                                '학교 급식 도우미' 프로젝트를 기획 및 디자인했고, 독학으로 웹퍼블리싱(HTML5/CSS3)을 마스터하여 첫 프로토타입 웹사이트 구현에 성공했습니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 아이템 3 -->
+                    <div class="mb-10 relative pl-8 md:pl-0">
+                        <div class="hidden md:block absolute -left-32 top-1 text-sm font-semibold text-purple-600 dark:text-purple-400 font-orbitron">2026. 05</div>
+                        <div class="absolute -left-[6px] top-1.5 w-3 h-3 rounded-full bg-purple-500 ring-4 ring-purple-100 dark:ring-purple-950"></div>
+                        <div class="p-5 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <span class="md:hidden block text-xs text-purple-600 dark:text-purple-400 font-semibold mb-1">2026. 05</span>
+                            <h4 class="font-bold text-lg text-slate-800 dark:text-gray-200">알고리즘 스터디 그룹 결성 및 파이썬 자동화</h4>
+                            <p class="text-sm text-slate-500 dark:text-gray-400 mt-2">
+                                동아리 내 부원들과 알고리즘 스터디를 만들었으며, 매일 부원들의 학습 현황을 기록해 주는 '문제 풀이 자동화 크롤러'를 파이썬으로 구현했습니다.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- AI 챗봇 빌더 섹션 (Gemini API 활용 정훈 봇) -->
+        <section id="chatbot" class="py-20 max-w-4xl mx-auto px-4 scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-sm text-purple-600 dark:text-purple-400 font-orbitron font-semibold uppercase">Interactive AI</span>
+                <h2 class="text-3xl font-extrabold mt-1 text-slate-800 dark:text-gray-100">황정훈 AI 비서와 대화해 보세요!</h2>
+                <p class="text-slate-500 dark:text-gray-400 mt-2 text-sm">정훈이의 포트폴리오, 관심 기술, 동아리 생활 등 무엇이든 물어보세요.</p>
+            </div>
+
+            <!-- 챗봇 컨테이너 -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900/80 border border-purple-200 dark:border-purple-500/30 overflow-hidden shadow-xl shadow-purple-100 dark:shadow-purple-950/10 flex flex-col h-[500px] transition-colors duration-500">
+                <!-- 헤더 -->
+                <div class="bg-purple-50/50 dark:bg-purple-950/40 px-6 py-4 border-b border-purple-100 dark:border-purple-900/40 flex justify-between items-center transition-colors duration-500">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-lg shadow-md shadow-purple-500/20">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 dark:text-gray-100 text-sm sm:text-base">황정훈 포트폴리오 AI 비서 (정훈봇)</h3>
+                            <span class="text-xs text-purple-600 dark:text-purple-300 flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>실시간 가동 중 (Gemini 2.5)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 메시지 에어리어 -->
+                <div class="flex-1 p-6 overflow-y-auto space-y-4 bg-slate-50/30 dark:bg-slate-950/20" id="chat-messages">
+                    <!-- 시스템 웰컴 메시지 -->
+                    <div class="flex items-start space-x-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-purple-500 dark:text-purple-400 flex-shrink-0 text-xs shadow-sm">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="p-3 bg-white dark:bg-slate-800 rounded-xl rounded-tl-none border border-slate-200 dark:border-slate-700/50 text-sm text-slate-700 dark:text-gray-300 shadow-sm">
+                            안녕하세요! 언양고 1학년 정보동아리 황정훈 부원의 인공지능 개인비서입니다. 정훈이의 프로젝트나 동아리 활동, 좋아하는 프로그래밍 언어 등에 대해 친절하게 알려드릴게요!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 푸터 입력창 -->
+                <div class="p-4 bg-white dark:bg-slate-950/60 border-t border-purple-100 dark:border-purple-900/30">
+                    <form id="chat-form" class="flex space-x-2">
+                        <input type="text" id="chat-input" placeholder="여기에 질문을 입력하세요... (예: 급식 앱 프로젝트에 대해 설명해줘)" class="flex-1 bg-slate-50 dark:bg-slate-900 border border-purple-200 dark:border-purple-500/20 focus:border-purple-500 dark:focus:border-purple-500/60 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-800 dark:text-gray-100 placeholder-slate-400 dark:placeholder-gray-500 transition-colors">
+                        <button type="submit" class="px-5 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-sm transition-all flex items-center shadow-lg shadow-purple-500/10">
+                            <span class="hidden sm:inline mr-1">전송</span> <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 푸터 -->
+        <footer class="bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-900 py-12 px-6 transition-colors duration-500">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-6 md:mb-0">
+                    <h3 class="font-orbitron text-lg font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-600 dark:from-blue-400 dark:to-purple-500">JEONGHUN.LOG</h3>
+                    <p class="text-xs text-slate-400 dark:text-gray-500 mt-2">© 2026 Hwang Jeong-hun. All rights reserved.</p>
+                </div>
+                <div class="flex space-x-6 text-sm text-slate-500 dark:text-gray-400">
+                    <a href="#about" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">소개</a>
+                    <a href="#projects" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">프로젝트</a>
+                    <a href="#arcade" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">게임</a>
+                    <a href="#timeline" class="hover:text-blue-500 dark:hover:text-blue-400 transition-colors">동아리 활동</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- 프로젝트 정보 모달 (마크업 기본은 히든) -->
+    <div id="project-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative">
+            <button onclick="closeProjectModal()" class="absolute top-4 right-4 text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-content">
+                <!-- 동적으로 채워짐 -->
             </div>
         </div>
+    </div>
 
-        <!-- 터치 전용 방향키 패드 -->
-        <div class="flex space-x-4 w-full px-2">
-            <button id="ctrl-left" class="flex-1 py-4 bg-slate-900/80 hover:bg-slate-800 border border-slate-800 active:bg-blue-950 active:border-blue-500 rounded-2xl flex items-center justify-center text-2xl text-blue-400 transition-all" aria-label="왼쪽 이동">
-                <i class="fa-solid fa-arrow-left"></i>
-            </button>
-            <button id="ctrl-right" class="flex-1 py-4 bg-slate-900/80 hover:bg-slate-800 border border-slate-800 active:bg-blue-950 active:border-blue-500 rounded-2xl flex items-center justify-center text-2xl text-blue-400 transition-all" aria-label="오른쪽 이동">
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-        </div>
-
-        <div class="text-[10px] text-gray-600 text-center">
-            Designed by Eonyang High School Club • Built in 2026
-        </div>
-    </footer>
 
     <script>
-        /* ==================== 1. 사운드 신디사이저 (Web Audio API) ==================== */
+        /* ==================== 1. 모바일 메뉴 토글 ==================== */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        /* ==================== 2. 테마 전환 시스템 (Dark/Light Mode) ==================== */
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeToggleIcon = document.getElementById('theme-toggle-icon');
+        const themeToggleBtnMobile = document.getElementById('theme-toggle-btn-mobile');
+        const themeToggleIconMobile = document.getElementById('theme-toggle-icon-mobile');
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                if (themeToggleIcon) themeToggleIcon.className = 'fa-solid fa-sun text-yellow-500';
+                if (themeToggleIconMobile) themeToggleIconMobile.className = 'fa-solid fa-sun text-yellow-500';
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (themeToggleIcon) themeToggleIcon.className = 'fa-solid fa-moon text-blue-600';
+                if (themeToggleIconMobile) themeToggleIconMobile.className = 'fa-solid fa-moon text-blue-600';
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        // 테마 로드 (기본값: 다크모드)
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        applyTheme(savedTheme);
+
+        // 데스크톱 테마 토글 이벤트
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(isDark ? 'light' : 'dark');
+        });
+
+        // 모바일 테마 토글 이벤트
+        if (themeToggleBtnMobile) {
+            themeToggleBtnMobile.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.contains('dark');
+                applyTheme(isDark ? 'light' : 'dark');
+            });
+        }
+
+        /* ==================== 3. 인터랙티브 배경 파티클 (bgParticle) ==================== */
+        const bgCanvas = document.getElementById('particle-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        let bgParticles = [];
+        const bgParticleCount = 65;
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            initBgParticles();
+        }
+
+        class BgParticle {
+            constructor() {
+                this.x = Math.random() * bgCanvas.width;
+                this.y = Math.random() * bgCanvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * 0.4 - 0.2;
+                this.colorType = Math.random() > 0.5 ? 'blue' : 'purple';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > bgCanvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > bgCanvas.height) this.speedY *= -1;
+            }
+            draw() {
+                const isDark = document.documentElement.classList.contains('dark');
+                let colorBase = this.colorType === 'blue' ? '59, 130, 246' : '168, 85, 247';
+                bgCtx.fillStyle = isDark ? `rgba(${colorBase}, 0.45)` : `rgba(${colorBase}, 0.25)`;
+                
+                bgCtx.beginPath();
+                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+        }
+
+        function initBgParticles() {
+            bgParticles = [];
+            for (let i = 0; i < bgParticleCount; i++) {
+                bgParticles.push(new BgParticle());
+            }
+        }
+
+        let bgMouse = { x: null, y: null, radius: 120 };
+        window.addEventListener('mousemove', (e) => {
+            bgMouse.x = e.x;
+            bgMouse.y = e.y;
+        });
+
+        function animateBgParticles() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            const isDark = document.documentElement.classList.contains('dark');
+            
+            for (let i = 0; i < bgParticles.length; i++) {
+                bgParticles[i].update();
+                bgParticles[i].draw();
+
+                if (bgMouse.x !== null) {
+                    let dx = bgParticles[i].x - bgMouse.x;
+                    let dy = bgParticles[i].y - bgMouse.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < bgMouse.radius) {
+                        const force = (bgMouse.radius - distance) / bgMouse.radius;
+                        bgParticles[i].x += (dx / distance) * force * 1.5;
+                        bgParticles[i].y += (dy / distance) * force * 1.5;
+                    }
+                }
+
+                for (let j = i + 1; j < bgParticles.length; j++) {
+                    let dx = bgParticles[i].x - bgParticles[j].x;
+                    let dy = bgParticles[i].y - bgParticles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 120) {
+                        const baseOpacity = isDark ? 0.15 : 0.08;
+                        bgCtx.strokeStyle = `rgba(59, 130, 246, ${baseOpacity * (1 - distance/120)})`;
+                        bgCtx.lineWidth = 0.5;
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(bgParticles[i].x, bgParticles[i].y);
+                        bgCtx.lineTo(bgParticles[j].x, bgParticles[j].y);
+                        bgCtx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBgParticles);
+        }
+
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+        animateBgParticles();
+
+
+        /* ==================== 4. [통합] 인게임 사운드 신디사이저 ==================== */
         let audioCtx = null;
 
         function initAudio() {
@@ -139,11 +828,9 @@
             }
         }
 
-        // 효과음 재생 함수 (신디사이징)
         function playSound(type) {
             if (!audioCtx) return;
             try {
-                // AudioContext 가 중단 상태이면 재개
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
@@ -156,135 +843,114 @@
                 const now = audioCtx.currentTime;
 
                 if (type === 'start') {
-                    // 시작음: 도-미-솔 아르페지오 느낌
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(261.63, now); // C4
-                    osc.frequency.setValueAtTime(329.63, now + 0.1); // E4
-                    osc.frequency.setValueAtTime(392.00, now + 0.2); // G4
-                    osc.frequency.setValueAtTime(523.25, now + 0.3); // C5
-                    gain.gain.setValueAtTime(0.15, now);
+                    osc.frequency.setValueAtTime(261.63, now); 
+                    osc.frequency.setValueAtTime(329.63, now + 0.1); 
+                    osc.frequency.setValueAtTime(392.00, now + 0.2); 
+                    osc.frequency.setValueAtTime(523.25, now + 0.3); 
+                    gain.gain.setValueAtTime(0.12, now);
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
                     osc.start(now);
                     osc.stop(now + 0.5);
                 } 
                 else if (type === 'collect') {
-                    // 아이템 획득음: 청량한 뿅~ 소리
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(587.33, now); // D5
-                    osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.15); // D6
-                    gain.gain.setValueAtTime(0.15, now);
+                    osc.frequency.setValueAtTime(587.33, now); 
+                    osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.15); 
+                    gain.gain.setValueAtTime(0.12, now);
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
                     osc.start(now);
                     osc.stop(now + 0.15);
                 } 
                 else if (type === 'hit') {
-                    // 충격음/폭발음: 콰쾅 소리
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.setValueAtTime(120, now);
                     osc.frequency.exponentialRampToValueAtTime(30, now + 0.4);
-                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.setValueAtTime(0.25, now);
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
                     osc.start(now);
                     osc.stop(now + 0.4);
                 }
                 else if (type === 'levelup') {
-                    // 레벨업: 빠바밤!
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(440.00, now); // A4
-                    osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
-                    osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
-                    gain.gain.setValueAtTime(0.12, now);
+                    osc.frequency.setValueAtTime(440.00, now); 
+                    osc.frequency.setValueAtTime(554.37, now + 0.1); 
+                    osc.frequency.setValueAtTime(659.25, now + 0.2); 
+                    gain.gain.setValueAtTime(0.1, now);
                     gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
                     osc.start(now);
                     osc.stop(now + 0.4);
                 }
-            } catch (err) {
-                // 오디오 블락/에러 방지
-            }
+            } catch (err) {}
         }
 
 
-        /* ==================== 2. 핵심 게임 로직 ==================== */
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        /* ==================== 5. [통합] 인게임 실행 엔진 ==================== */
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gameCtx = gameCanvas.getContext('2d');
 
-        // 게임 상태 설정
         let gameRunning = false;
-        let score = 0;
-        let highScore = parseInt(localStorage.getItem('evader_highscore') || '0', 10);
-        let stage = 1;
-        let nextStageThreshold = 100; // 스테이지 업 기준 점수
+        let gameScore = 0;
+        let gameHighScore = parseInt(localStorage.getItem('evader_highscore') || '0', 10);
+        let gameStage = 1;
+        let nextStageThreshold = 100; 
 
-        // 플레이어 우주선 정보
-        const player = {
+        const playerShip = {
             x: 0,
             y: 0,
-            width: 32,
-            height: 32,
-            speed: 6.5,
-            targetX: null, // 모바일 드래그/마우스 이동용 목적지
-            color: '#3b82f6'
+            width: 24,
+            height: 24,
+            speed: 5.5,
+            targetX: null
         };
 
-        // 게임 요소 오브젝트 배열
         let obstacles = [];
         let items = [];
-
-        // 발생 빈도 프레임 조절 변수
-        let obstacleSpawnRate = 50; // 낮을수록 자주 발생
+        let obstacleSpawnRate = 50; 
         let itemSpawnRate = 90;
-        let frameCount = 0;
+        let gameFrameCount = 0;
 
-        // 키 상태 입력 감지
-        const keys = {
+        const gameKeys = {
             ArrowLeft: false,
             ArrowRight: false,
             KeyA: false,
             KeyD: false
         };
 
-        // 초기 최고점수 뷰 반영
-        document.getElementById('high-score-val').innerText = highScore + " KB";
+        // 초기 최고 점수 로드
+        document.getElementById('game-high-score-val').innerText = gameHighScore + " KB";
 
-        // 캔버스 크기 동적 조절 및 해상도 선명화
-        function resizeCanvas() {
-            const rect = canvas.parentElement.getBoundingClientRect();
-            // 고해상도 모니터 대응 레티나 디스플레이 기법
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = rect.width * dpr;
-            canvas.height = rect.height * dpr;
-            ctx.scale(dpr, dpr);
+        function resizeGameCanvas() {
+            const rect = gameCanvas.parentElement.getBoundingClientRect();
+            gameCanvas.width = rect.width;
+            gameCanvas.height = rect.height;
 
-            // 가상 폭/높이 정의 (300 x 400 비율 고정 매핑)
-            canvas.virtualWidth = 300;
-            canvas.virtualHeight = 400;
+            // 논리적 비율 좌표계 고정 (300 * 400 설계)
+            gameCanvas.virtualWidth = 300;
+            gameCanvas.virtualHeight = 400;
 
-            // 플레이어 리셋 포지션
-            player.x = canvas.virtualWidth / 2 - player.width / 2;
-            player.y = canvas.virtualHeight - 55;
+            playerShip.x = gameCanvas.virtualWidth / 2 - playerShip.width / 2;
+            playerShip.y = gameCanvas.virtualHeight - 45;
         }
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        window.addEventListener('resize', resizeGameCanvas);
+        // 부모 박스 마크업 렌더 완료 후 실행되도록 딜레이 적용
+        setTimeout(resizeGameCanvas, 100);
 
-
-        /* ==================== 3. 이벤트 리스너 등록 ==================== */
-        
-        // 키보드 핸들러
+        // 키보드 바인딩
         window.addEventListener('keydown', (e) => {
-            if (e.code in keys) {
-                keys[e.code] = true;
-                initAudio(); // 첫 키 입력 시 브라우저 오디오 보안 해제용
+            if (e.code in gameKeys) {
+                gameKeys[e.code] = true;
+                initAudio();
             }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.code in keys) keys[e.code] = false;
+            if (e.code in gameKeys) gameKeys[e.code] = false;
         });
 
-        // 모바일 터치 전용 버튼 리스너
+        // 하단 방향 패드
         const ctrlLeft = document.getElementById('ctrl-left');
         const ctrlRight = document.getElementById('ctrl-right');
-
         let isPressingLeft = false;
         let isPressingRight = false;
 
@@ -298,308 +964,485 @@
         ctrlRight.addEventListener('mousedown', () => { initAudio(); isPressingRight = true; });
         ctrlRight.addEventListener('mouseup', () => { isPressingRight = false; });
 
-        // 화면 직접 드래그/마우스 이동 조작 핸들러 (Consistent Interactions)
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
+        // 터치 슬라이드 이동 제어
+        gameCanvas.addEventListener('touchmove', (e) => {
             initAudio();
             if (!gameRunning) return;
-            const rect = canvas.getBoundingClientRect();
+            const rect = gameCanvas.getBoundingClientRect();
             const touchX = e.touches[0].clientX - rect.left;
-            // 좌표 비율 변환
-            const scaleX = canvas.virtualWidth / rect.width;
-            player.targetX = touchX * scaleX - player.width / 2;
+            playerShip.targetX = (touchX / rect.width) * gameCanvas.virtualWidth - playerShip.width / 2;
         });
-
-        canvas.addEventListener('mousemove', (e) => {
+        gameCanvas.addEventListener('mousemove', (e) => {
             if (!gameRunning) return;
-            const rect = canvas.getBoundingClientRect();
-            const mouseX = e.clientX - rect.left;
-            const scaleX = canvas.virtualWidth / rect.width;
-            player.targetX = mouseX * scaleX - player.width / 2;
+            const rect = gameCanvas.getBoundingClientRect();
+            playerShip.targetX = (e.clientX - rect.left) / rect.width * gameCanvas.virtualWidth - playerShip.width / 2;
         });
 
-
-        /* ==================== 4. 게임 라이프사이클 함수 ==================== */
-
-        function startGame() {
+        function startWebGame() {
             initAudio();
             document.getElementById('start-screen').classList.add('hidden');
             document.getElementById('gameover-screen').classList.add('hidden');
             
-            // 상태 값 초기화
-            score = 0;
-            stage = 1;
+            gameScore = 0;
+            gameStage = 1;
             nextStageThreshold = 100;
             obstacleSpawnRate = 50;
             obstacles = [];
             items = [];
-            frameCount = 0;
-            player.targetX = null;
+            gameFrameCount = 0;
+            playerShip.targetX = null;
             
-            player.x = canvas.virtualWidth / 2 - player.width / 2;
+            playerShip.x = gameCanvas.virtualWidth / 2 - playerShip.width / 2;
 
-            updateScoreUI();
-            
+            updateGameScoreUI();
             gameRunning = true;
             playSound('start');
-            gameLoop();
+            runGameLoop();
         }
 
-        function gameOver() {
+        function endWebGame() {
             gameRunning = false;
             playSound('hit');
 
-            // 로컬 스토리지에 고득점 기록 저장
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('evader_highscore', highScore);
-                document.getElementById('high-score-val').innerText = highScore + " KB";
+            if (gameScore > gameHighScore) {
+                gameHighScore = gameScore;
+                localStorage.setItem('evader_highscore', gameHighScore);
+                document.getElementById('game-high-score-val').innerText = gameHighScore + " KB";
             }
 
-            document.getElementById('final-score').innerText = score + " KB";
+            document.getElementById('final-score').innerText = gameScore + " KB";
             document.getElementById('gameover-screen').classList.remove('hidden');
         }
 
-        function updateScoreUI() {
-            document.getElementById('score-val').innerText = score + " KB";
-            document.getElementById('stage-val').innerText = stage;
+        function updateGameScoreUI() {
+            document.getElementById('game-score-val').innerText = gameScore + " KB";
+            document.getElementById('game-stage-val').innerText = gameStage;
         }
 
-        // 장애물 생성 클래스
-        class Obstacle {
+        class GameObstacle {
             constructor() {
-                this.width = Math.random() * 20 + 15;
-                this.height = Math.random() * 20 + 15;
-                this.x = Math.random() * (canvas.virtualWidth - this.width);
+                this.width = Math.random() * 14 + 10;
+                this.height = Math.random() * 14 + 10;
+                this.x = Math.random() * (gameCanvas.virtualWidth - this.width);
                 this.y = -this.height;
-                // 난이도 상승에 따른 가속 구현
-                this.speed = Math.random() * 2 + 2 + (stage * 0.6);
-                this.rotAngle = 0;
-                this.rotSpeed = Math.random() * 0.05 - 0.025;
+                this.speed = Math.random() * 1.8 + 1.8 + (gameStage * 0.4);
+                this.angle = 0;
+                this.rotSpeed = Math.random() * 0.04 - 0.02;
             }
             update() {
                 this.y += this.speed;
-                this.rotAngle += this.rotSpeed;
+                this.angle += this.rotSpeed;
             }
             draw() {
-                ctx.save();
-                ctx.translate(this.x + this.width/2, this.y + this.height/2);
-                ctx.rotate(this.rotAngle);
-                
-                // 장애물 빨간 네온 박스 렌더링
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#ef4444';
-                ctx.strokeStyle = '#f87171';
-                ctx.lineWidth = 2;
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
-                
-                ctx.beginPath();
-                // 오각형 모양의 변형 장애물 디자인
-                ctx.moveTo(0, -this.height/2);
-                ctx.lineTo(this.width/2, -this.height/4);
-                ctx.lineTo(this.width/3, this.height/2);
-                ctx.lineTo(-this.width/3, this.height/2);
-                ctx.lineTo(-this.width/2, -this.height/4);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                
-                ctx.restore();
+                // 게임 내부 좌표 스케일링 보정
+                const factorX = gameCanvas.width / gameCanvas.virtualWidth;
+                const factorY = gameCanvas.height / gameCanvas.virtualHeight;
+
+                gameCtx.save();
+                gameCtx.translate((this.x + this.width/2) * factorX, (this.y + this.height/2) * factorY);
+                gameCtx.rotate(this.angle);
+
+                gameCtx.shadowBlur = 8;
+                gameCtx.shadowColor = '#ef4444';
+                gameCtx.strokeStyle = '#f87171';
+                gameCtx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+                gameCtx.lineWidth = 1.5;
+
+                gameCtx.beginPath();
+                gameCtx.rect(-this.width/2 * factorX, -this.height/2 * factorY, this.width * factorX, this.height * factorY);
+                gameCtx.fill();
+                gameCtx.stroke();
+                gameCtx.restore();
             }
         }
 
-        // 아이템 생성 클래스
-        class Item {
+        class GameItem {
             constructor() {
-                this.size = 14;
-                this.x = Math.random() * (canvas.virtualWidth - this.size);
+                this.size = 10;
+                this.x = Math.random() * (gameCanvas.virtualWidth - this.size);
                 this.y = -this.size;
-                this.speed = 2.5;
-                this.pulse = 0;
+                this.speed = 2.0;
             }
             update() {
                 this.y += this.speed;
-                this.pulse += 0.1;
             }
             draw() {
-                ctx.save();
-                ctx.shadowBlur = 12 + Math.sin(this.pulse) * 4;
-                ctx.shadowColor = '#10b981';
-                ctx.fillStyle = '#34d399';
-                
-                // 데이터 다이아몬드 아이콘 모양 그리기
-                ctx.beginPath();
-                ctx.moveTo(this.x + this.size/2, this.y);
-                ctx.lineTo(this.x + this.size, this.y + this.size/2);
-                ctx.lineTo(this.x + this.size/2, this.y + this.size);
-                ctx.lineTo(this.x, this.y + this.size/2);
-                ctx.closePath();
-                ctx.fill();
+                const factorX = gameCanvas.width / gameCanvas.virtualWidth;
+                const factorY = gameCanvas.height / gameCanvas.virtualHeight;
 
-                // 중앙 십자 코어 그리기
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(this.x + this.size/2, this.y + 2);
-                ctx.lineTo(this.x + this.size/2, this.y + this.size - 2);
-                ctx.moveTo(this.x + 2, this.y + this.size/2);
-                ctx.lineTo(this.x + this.size - 2, this.y + this.size/2);
-                ctx.stroke();
+                gameCtx.save();
+                gameCtx.shadowBlur = 10;
+                gameCtx.shadowColor = '#10b981';
+                gameCtx.fillStyle = '#34d399';
 
-                ctx.restore();
+                gameCtx.beginPath();
+                const cx = (this.x + this.size/2) * factorX;
+                const cy = (this.y + this.size/2) * factorY;
+                const r = (this.size/2) * factorX;
+
+                gameCtx.moveTo(cx, cy - r);
+                gameCtx.lineTo(cx + r, cy);
+                gameCtx.lineTo(cx, cy + r);
+                gameCtx.lineTo(cx - r, cy);
+                gameCtx.closePath();
+                gameCtx.fill();
+                gameCtx.restore();
             }
         }
 
-
-        /* ==================== 5. 대망의 메인 게임 루프 ==================== */
-
-        function gameLoop() {
+        function runGameLoop() {
             if (!gameRunning) return;
 
-            // 1. 화면 초기 청소
-            ctx.clearRect(0, 0, canvas.virtualWidth, canvas.virtualHeight);
+            // 1. 캔버스 영역 갱신
+            gameCtx.fillStyle = '#020617';
+            gameCtx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
 
-            // 2. 가상 격자 배경선 그리기 (미래지향적 효과)
-            ctx.strokeStyle = 'rgba(30, 41, 59, 0.3)';
-            ctx.lineWidth = 1;
-            for (let i = 0; i < canvas.virtualWidth; i += 25) {
-                ctx.beginPath();
-                ctx.moveTo(i, 0);
-                ctx.lineTo(i, canvas.virtualHeight);
-                ctx.stroke();
-            }
-            for (let j = 0; j < canvas.virtualHeight; j += 25) {
-                ctx.beginPath();
-                ctx.moveTo(0, j);
-                ctx.lineTo(canvas.virtualWidth, j);
-                ctx.stroke();
+            const scaleX = gameCanvas.width / gameCanvas.virtualWidth;
+            const scaleY = gameCanvas.height / gameCanvas.virtualHeight;
+
+            // 2. 가상 안내선
+            gameCtx.strokeStyle = 'rgba(30, 41, 59, 0.3)';
+            gameCtx.lineWidth = 0.5;
+            for (let i = 0; i < gameCanvas.virtualWidth; i += 30) {
+                gameCtx.beginPath();
+                gameCtx.moveTo(i * scaleX, 0);
+                gameCtx.lineTo(i * scaleX, gameCanvas.height);
+                gameCtx.stroke();
             }
 
-            // 3. 우주선 플레이어 이동 연산
-            if (player.targetX !== null) {
-                // 마우스 및 터치 드래그 위치로 스무스하게 보간 이동 (Lerp 기법)
-                player.x += (player.targetX - player.x) * 0.25;
+            // 3. 우주선 무브먼트 알고리즘
+            if (playerShip.targetX !== null) {
+                playerShip.x += (playerShip.targetX - playerShip.x) * 0.25;
             } else {
-                // 키보드 또는 하단 터치 버튼 감지 이동
-                if (keys.ArrowLeft || keys.KeyA || isPressingLeft) {
-                    player.x -= player.speed;
+                if (gameKeys.ArrowLeft || gameKeys.KeyA || isPressingLeft) {
+                    playerShip.x -= playerShip.speed;
                 }
-                if (keys.ArrowRight || keys.KeyD || isPressingRight) {
-                    player.x += player.speed;
+                if (gameKeys.ArrowRight || gameKeys.KeyD || isPressingRight) {
+                    playerShip.x += playerShip.speed;
                 }
             }
 
-            // 4. 우주선 경계선 충돌 제어 (벽 밖으로 나가지 못하게 제한)
-            if (player.x < 0) player.x = 0;
-            if (player.x > canvas.virtualWidth - player.width) {
-                player.x = canvas.virtualWidth - player.width;
+            if (playerShip.x < 0) playerShip.x = 0;
+            if (playerShip.x > gameCanvas.virtualWidth - playerShip.width) {
+                playerShip.x = gameCanvas.virtualWidth - playerShip.width;
             }
 
-            // 5. 플레이어 우주선 드로잉 (네온 블루)
-            ctx.save();
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = '#3b82f6';
-            ctx.strokeStyle = '#60a5fa';
-            ctx.lineWidth = 2;
-            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+            // 4. 플레이어 드로잉
+            gameCtx.save();
+            gameCtx.shadowBlur = 12;
+            gameCtx.shadowColor = '#3b82f6';
+            gameCtx.strokeStyle = '#60a5fa';
+            gameCtx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+            gameCtx.lineWidth = 1.8;
 
-            ctx.beginPath();
-            // 전투기 형태의 입체 모양 그리기
-            ctx.moveTo(player.x + player.width/2, player.y); // 코 끝
-            ctx.lineTo(player.x + player.width, player.y + player.height * 0.8); // 오른쪽 뒤 날개
-            ctx.lineTo(player.x + player.width * 0.8, player.y + player.height * 0.7);
-            ctx.lineTo(player.x + player.width * 0.2, player.y + player.height * 0.7);
-            ctx.lineTo(player.x, player.y + player.height * 0.8); // 왼쪽 뒤 날개
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            gameCtx.beginPath();
+            const px = playerShip.x * scaleX;
+            const py = playerShip.y * scaleY;
+            const pw = playerShip.width * scaleX;
+            const ph = playerShip.height * scaleY;
 
-            // 부스터 네온 플레임 그리기
-            ctx.shadowColor = '#a855f7';
-            ctx.fillStyle = '#c084fc';
-            ctx.beginPath();
-            ctx.moveTo(player.x + player.width * 0.4, player.y + player.height * 0.75);
-            ctx.lineTo(player.x + player.width * 0.5, player.y + player.height * (0.9 + Math.random() * 0.15));
-            ctx.lineTo(player.x + player.width * 0.6, player.y + player.height * 0.75);
-            ctx.closePath();
-            ctx.fill();
+            gameCtx.moveTo(px + pw/2, py);
+            gameCtx.lineTo(px + pw, py + ph);
+            gameCtx.lineTo(px + pw * 0.8, py + ph * 0.8);
+            gameCtx.lineTo(px + pw * 0.2, py + ph * 0.8);
+            gameCtx.lineTo(px, py + ph);
+            gameCtx.closePath();
+            gameCtx.fill();
+            gameCtx.stroke();
+            gameCtx.restore();
 
-            ctx.restore();
-
-            // 6. 장애물 생성 및 관리 루프
-            frameCount++;
-            if (frameCount % obstacleSpawnRate === 0) {
-                obstacles.push(new Obstacle());
+            // 5. 프레임당 장애물 관리
+            gameFrameCount++;
+            if (gameFrameCount % obstacleSpawnRate === 0) {
+                obstacles.push(new GameObstacle());
             }
 
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 obstacles[i].update();
                 obstacles[i].draw();
 
-                // 화면 탈출 시 배열 제거
-                if (obstacles[i].y > canvas.virtualHeight) {
+                if (obstacles[i].y > gameCanvas.virtualHeight) {
                     obstacles.splice(i, 1);
                     continue;
                 }
 
-                // 충돌 검사 (Bounding Box 기법)
                 const obs = obstacles[i];
                 if (
-                    player.x < obs.x + obs.width &&
-                    player.x + player.width > obs.x &&
-                    player.y < obs.y + obs.height &&
-                    player.y + player.height > obs.y
+                    playerShip.x < obs.x + obs.width &&
+                    playerShip.x + playerShip.width > obs.x &&
+                    playerShip.y < obs.y + obs.height &&
+                    playerShip.y + playerShip.height > obs.y
                 ) {
-                    gameOver();
+                    endWebGame();
                     return;
                 }
             }
 
-            // 7. 데이터 아이템 생성 및 관리 루프
-            if (frameCount % itemSpawnRate === 0) {
-                items.push(new Item());
+            // 6. 아이템 루프
+            if (gameFrameCount % itemSpawnRate === 0) {
+                items.push(new GameItem());
             }
 
             for (let j = items.length - 1; j >= 0; j--) {
                 items[j].update();
                 items[j].draw();
 
-                if (items[j].y > canvas.virtualHeight) {
+                if (items[j].y > gameCanvas.virtualHeight) {
                     items.splice(j, 1);
                     continue;
                 }
 
-                // 아이템 획득 검사
                 const it = items[j];
                 if (
-                    player.x < it.x + it.size &&
-                    player.x + player.width > it.x &&
-                    player.y < it.y + it.size &&
-                    player.y + player.height > it.y
+                    playerShip.x < it.x + it.size &&
+                    playerShip.x + playerShip.width > it.x &&
+                    playerShip.y < it.y + it.size &&
+                    playerShip.y + playerShip.height > it.y
                 ) {
-                    // 점수 획득!
                     items.splice(j, 1);
-                    score += 10;
+                    gameScore += 10;
                     playSound('collect');
 
-                    // 난이도 상승 체크 (스테이지 진화)
-                    if (score >= nextStageThreshold) {
-                        stage++;
+                    if (gameScore >= nextStageThreshold) {
+                        gameStage++;
                         nextStageThreshold += 120;
-                        obstacleSpawnRate = Math.max(15, obstacleSpawnRate - 8); // 방해 공작 빨라짐
+                        obstacleSpawnRate = Math.max(15, obstacleSpawnRate - 7);
                         playSound('levelup');
                     }
-                    
-                    updateScoreUI();
+                    updateGameScoreUI();
                 }
             }
 
-            requestAnimationFrame(gameLoop);
+            requestAnimationFrame(runGameLoop);
         }
 
-        /* ==================== 6. 오버레이 제어 버튼 바인딩 ==================== */
-        document.getElementById('start-btn').addEventListener('click', startGame);
-        document.getElementById('restart-btn').addEventListener('click', startGame);
+        document.getElementById('start-btn').addEventListener('click', startWebGame);
+        document.getElementById('restart-btn').addEventListener('click', startWebGame);
+
+
+        /* ==================== 6. 프로젝트 필터링 시스템 ==================== */
+        const filterButtons = document.querySelectorAll('#filter-buttons button');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => {
+                    b.className = "px-4 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-gray-400 text-xs font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition-colors";
+                });
+                btn.className = "px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500 transition-colors";
+
+                const filter = btn.getAttribute('data-filter');
+
+                projectCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        /* ==================== 7. 프로젝트 상세 모달 데이터 ==================== */
+        const projectData = {
+            1: {
+                title: "언양고 급식&학사 일정 도우미",
+                category: "HTML/JS • Web Development",
+                period: "2026. 04 (진행 중)",
+                tech: "HTML5, CSS3, JavaScript ES6, Tailwind CSS, NEIS 오픈 API",
+                description: "언양고등학교 학생들이 매일 번거롭게 학교 홈페이지에 접속하거나 급식표 파일을 다운로드하지 않고도 오늘의 급식 메뉴와 칼로리, 학사 일정을 즉석에서 모바일 친화적으로 확인할 수 있는 싱글 페이지 대시보드 애플리케이션입니다.",
+                impact: "NEIS API를 연동하여 매일 자동으로 데이터를 파싱해오며, 즐겨찾는 메뉴 알림 기능과 다크 모드가 장착되어 가독성이 뛰어납니다."
+            },
+            2: {
+                title: "동아리 예약 & 매칭 모바일 앱",
+                category: "Figma • UI/UX Design & Planning",
+                period: "2026. 05 (기획 완료)",
+                tech: "Figma, Adobe Illustrator, Miro (마인드맵)",
+                description: "학교에서 과학실, 컴퓨터실 등 특별실을 동아리 활동 시간 전에 미리 예약하고 조율하는 과정이 복잡하다는 점에서 영감을 받아 시작한 기획입니다. 타 동아리와 공동 학술제/연합 프로젝트를 제안하고 실시간 매칭할 수 있는 소셜 네트워킹 기능도 가미되었습니다.",
+                impact: "실제 모바일 환경에 적합한 반응형 모바일 디자인 가이드를 30여 개 화면으로 디자인하였으며, 교내 아이디어 경진대회 장려상을 수상하였습니다."
+            },
+            3: {
+                title: "문제 풀이 자동화 크롤러",
+                category: "Python • Algorithm Scripting",
+                period: "2026. 05",
+                tech: "Python, BeautifulSoup4, Requests, Slack API, Cron",
+                description: "정보동아리 부원들의 백준 온라인 저지(BOJ)와 프로그래머스 풀이 데이터를 실시간 모니터링하여, 동아리 내 경쟁 및 동기부여를 활성화하기 위해 만든 시스템입니다.",
+                impact: "매일 밤 11시, 하루 동안 가장 많은 문제를 푼 부원(Top Coder)과 신규 푼 문제를 슬랙 및 동아리 단톡방에 자동으로 정돈해서 전송하여 동아리 활동 참여율을 30% 이상 향상시켰습니다."
+            }
+        };
+
+        function openProjectModal(id) {
+            const data = projectData[id];
+            const modal = document.getElementById('project-modal');
+            const content = document.getElementById('modal-content');
+
+            content.innerHTML = `
+                <div class="p-6 md:p-8 space-y-5 bg-white dark:bg-slate-900 transition-colors duration-500 text-slate-800 dark:text-gray-100">
+                    <div>
+                        <span class="text-xs text-blue-600 dark:text-blue-400 font-bold tracking-wider font-orbitron uppercase">${data.category}</span>
+                        <h3 class="text-2xl md:text-3xl font-bold mt-1">${data.title}</h3>
+                        <p class="text-xs text-slate-400 dark:text-gray-400 mt-2">개발 기간 : ${data.period}</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-700 dark:text-gray-200"><i class="fa-solid fa-layer-group text-blue-500 dark:text-blue-400 mr-1.5"></i> 사용 기술 및 도구</h4>
+                        <p class="text-sm text-slate-700 dark:text-gray-300 font-mono bg-slate-50 dark:bg-slate-950/80 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">${data.tech}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-700 dark:text-gray-200"><i class="fa-solid fa-circle-info text-blue-500 dark:text-blue-400 mr-1.5"></i> 상세 설명</h4>
+                        <p class="text-sm text-slate-600 dark:text-gray-300 leading-relaxed">${data.description}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-sm text-slate-700 dark:text-gray-200"><i class="fa-solid fa-trophy text-blue-500 dark:text-blue-400 mr-1.5"></i> 주요 성과 및 핵심 기능</h4>
+                        <p class="text-sm text-slate-600 dark:text-gray-300 leading-relaxed">${data.impact}</p>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function closeProjectModal() {
+            document.getElementById('project-modal').classList.add('hidden');
+        }
+
+        document.getElementById('project-modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('project-modal')) {
+                closeProjectModal();
+            }
+        });
+
+
+        /* ==================== 8. AI 정훈봇 구현 (Gemini API) ==================== */
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        const apiKey = ""; 
+        const chatHistory = [];
+
+        const systemPrompt = `
+        당신은 "언양고등학교 1학년 정보동아리 황정훈" 학생의 개인 인공지능 비서(이름: 정훈봇)입니다.
+        방문자들에게 황정훈 학생의 포트폴리오, 프로젝트, 관심사, 학교/동아리 생활을 아주 세련되고 똑부러지게, 정중하면서도 친근하게(존댓말로) 소개해 주는 것이 주 임무입니다.
+
+        [황정훈 학생 핵심 정보]
+        - 학교 및 소속: 울산 언양고등학교 1학년, 정보동아리 소속
+        - 주요 기술 스택: Front-end (HTML, CSS, JS, Tailwind CSS), Core (Python 기초 및 알고리즘), UI/UX 디자인 (Figma)
+        - 주요 프로젝트:
+          1. "언양고 급식&학사 일정 도우미" (NEIS API 연동 실시간 대시보드 웹앱)
+          2. "동아리 예약 & 매칭 앱" (교내 시설 예약 및 동아리 연계 매칭용 Figma UI/UX 디자인)
+          3. "문제 풀이 자동화 크롤러" (백준 온라인 저지 동아리 랭킹 파이썬 자동 트래킹 스크립트)
+          4. "사이버 이베이더" (웹 브라우저 기반의 우주 패킷 구출 회피 아케이드 게임)
+        - 성격 및 가치관: 아이디어를 구체화하는 데 보람을 느끼며 꼼꼼함과 열정이 무기임.
+        - 장래희망: 사람들에게 직접적인 편리함을 제공하는 뛰어난 풀스택 소프트웨어 엔지니어
+
+        상대방이 질문을 하면 위 정보에 완벽히 기반하여 답변하고, 만약 정보가 없거나 모르는 사적인 질문을 하면 "정훈이에게 직접 메일로 물어보시면 답해드릴 수 있습니다! (jeonghun@example.com)"라는 식으로 자연스럽게 유도해 주세요. 친절하고 쾌활하게 답변해 주세요!
+        `;
+
+        async function fetchGeminiWithRetry(userText, retries = 5, delay = 1000) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [{ text: userText }]
+                    }
+                ],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    }
+                } catch (e) {}
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2; 
+            }
+            throw new Error("API call failed after max retries");
+        }
+
+        function appendMessage(sender, text) {
+            const messageRow = document.createElement('div');
+            messageRow.className = sender === 'user' 
+                ? 'flex items-start justify-end space-x-3 ml-auto max-w-[85%]' 
+                : 'flex items-start space-x-3 max-w-[85%]';
+
+            if (sender === 'user') {
+                messageRow.innerHTML = `
+                    <div class="p-3 bg-blue-600 rounded-xl rounded-tr-none text-sm text-white shadow-sm">
+                        ${escapeHtml(text)}
+                    </div>
+                `;
+            } else {
+                messageRow.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-purple-600 dark:text-purple-400 flex-shrink-0 text-xs shadow-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="p-3 bg-white dark:bg-slate-800 rounded-xl rounded-tl-none border border-slate-200 dark:border-slate-700/50 text-sm text-slate-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap shadow-sm">
+                        ${text}
+                    </div>
+                `;
+            }
+            chatMessages.appendChild(messageRow);
+            chatMessages.scrollTop = chatMessages.scrollHeight; 
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            appendMessage('user', message);
+            chatInput.value = '';
+
+            const loadingRow = document.createElement('div');
+            loadingRow.className = 'flex items-start space-x-3 max-w-[85%]';
+            loadingRow.id = 'chat-loading';
+            loadingRow.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-purple-600 dark:text-purple-400 flex-shrink-0 text-xs shadow-sm">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="p-3 bg-white dark:bg-slate-800 rounded-xl rounded-tl-none border border-slate-200 dark:border-slate-700/50 text-sm text-slate-400 dark:text-gray-400 flex items-center shadow-sm">
+                    <span class="inline-block w-2 h-2 rounded-full bg-purple-500 animate-ping mr-2"></span>
+                    답변을 작성하고 있어요...
+                </div>
+            `;
+            chatMessages.appendChild(loadingRow);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const reply = await fetchGeminiWithRetry(message);
+                const loadingEl = document.getElementById('chat-loading');
+                if (loadingEl) loadingEl.remove();
+                appendMessage('ai', reply);
+            } catch (error) {
+                const loadingEl = document.getElementById('chat-loading');
+                if (loadingEl) loadingEl.remove();
+                appendMessage('ai', "죄송해요, 잠시 통신 에러가 발생했습니다. 잠시 후 다시 질문해 주세요! 😢");
+            }
+        });
     </script>
 </body>
 </html>
