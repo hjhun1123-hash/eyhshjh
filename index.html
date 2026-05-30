@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>사이버 이베이더 (Cyber Evader) - 정훈 게임즈</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #030712;
+            overflow: hidden;
+            touch-action: none; /* 모바일에서 원치 않는 스크롤 방지 */
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* 네온 글로우 스타일 */
+        .neon-glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+            border: 1px solid rgba(59, 130, 246, 0.8);
+        }
+        .neon-text-green {
+            text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+        }
+        .neon-text-red {
+            text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen p-4 text-white select-none">
+
+    <!-- 상단 헤더 -->
+    <header class="w-full max-w-md flex justify-between items-center z-10 py-2">
+        <div>
+            <span class="text-xs text-blue-400 font-orbitron font-semibold tracking-wider">EONYANG HIGH SCHOOL INFO CLUB</span>
+            <h1 class="text-xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 font-orbitron">
+                CYBER EVADER
+            </h1>
+        </div>
+        <!-- 최고 점수 기록 -->
+        <div class="text-right">
+            <span class="text-[10px] text-gray-500 font-orbitron">HIGH SCORE</span>
+            <div id="high-score-val" class="font-orbitron text-sm font-bold text-yellow-400">0</div>
+        </div>
+    </header>
+
+    <!-- 게임 화면 영역 -->
+    <main class="relative w-full max-w-md flex-1 flex items-center justify-center">
+        <!-- 메인 게임 캔버스 -->
+        <div class="relative w-full h-full max-h-[65vh] aspect-[3/4] bg-slate-950 rounded-2xl overflow-hidden neon-glow-blue">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <!-- 시작 화면 오버레이 -->
+            <div id="start-screen" class="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-3xl mb-4 animate-pulse">
+                    <i class="fa-solid fa-shuttle-space"></i>
+                </div>
+                <h2 class="text-2xl font-black font-orbitron text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2">
+                    NEON GLITCH EVADER
+                </h2>
+                <p class="text-xs text-gray-400 mb-6 leading-relaxed">
+                    빨간색 <span class="text-red-400 font-semibold">보안 방화벽</span>을 피하고,<br>
+                    초록색 <span class="text-emerald-400 font-semibold">데이터 패킷</span>을 획득하여 분석 점수를 높이세요!
+                </p>
+                <button id="start-btn" class="px-8 py-3 bg-blue-600 hover:bg-blue-500 font-bold font-orbitron rounded-xl shadow-lg shadow-blue-500/30 transition-all transform hover:scale-105">
+                    START PLAY
+                </button>
+                <div class="mt-6 text-[10px] text-gray-500">
+                    <p class="hidden sm:block">조작법: 좌우 방향키 (←, →) 또는 A/D 키</p>
+                    <p class="sm:hidden">조작법: 화면 터치 이동 또는 하단 터치 버튼</p>
+                </div>
+            </div>
+
+            <!-- 게임오버 화면 오버레이 (히든 기본) -->
+            <div id="gameover-screen" class="absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center hidden">
+                <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 text-3xl mb-4">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h2 class="text-2xl font-black font-orbitron text-red-500 neon-text-red mb-1">
+                    SYSTEM CORRUPTED
+                </h2>
+                <p class="text-xs text-gray-500 mb-4 font-orbitron">FIREWALL INTERCEPTION DETECTED</p>
+                
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 w-48 mb-6">
+                    <div class="text-xs text-gray-400">최종 획득 데이터</div>
+                    <div id="final-score" class="text-2xl font-black text-emerald-400 font-orbitron mt-1">0 KB</div>
+                </div>
+
+                <button id="restart-btn" class="px-8 py-3 bg-purple-600 hover:bg-purple-500 font-bold font-orbitron rounded-xl shadow-lg shadow-purple-500/30 transition-all transform hover:scale-105">
+                    SYSTEM REBOOT
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 모바일 전용 터치 컨트롤러 및 하단 UI -->
+    <footer class="w-full max-w-md flex flex-col items-center space-y-4 py-2">
+        
+        <!-- 실시간 인게임 정보 -->
+        <div class="w-full flex justify-between items-center px-4">
+            <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                <span class="text-xs text-gray-400 font-orbitron">STAGE <span id="stage-val">1</span></span>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-gray-400 font-orbitron">DATA CAPTURE: <span id="score-val" class="font-bold text-emerald-400 text-sm">0 KB</span></span>
+            </div>
+        </div>
+
+        <!-- 터치 전용 방향키 패드 -->
+        <div class="flex space-x-4 w-full px-2">
+            <button id="ctrl-left" class="flex-1 py-4 bg-slate-900/80 hover:bg-slate-800 border border-slate-800 active:bg-blue-950 active:border-blue-500 rounded-2xl flex items-center justify-center text-2xl text-blue-400 transition-all" aria-label="왼쪽 이동">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button id="ctrl-right" class="flex-1 py-4 bg-slate-900/80 hover:bg-slate-800 border border-slate-800 active:bg-blue-950 active:border-blue-500 rounded-2xl flex items-center justify-center text-2xl text-blue-400 transition-all" aria-label="오른쪽 이동">
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div class="text-[10px] text-gray-600 text-center">
+            Designed by Eonyang High School Club • Built in 2026
+        </div>
+    </footer>
+
+    <script>
+        /* ==================== 1. 사운드 신디사이저 (Web Audio API) ==================== */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // 효과음 재생 함수 (신디사이징)
+        function playSound(type) {
+            if (!audioCtx) return;
+            try {
+                // AudioContext 가 중단 상태이면 재개
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'start') {
+                    // 시작음: 도-미-솔 아르페지오 느낌
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(261.63, now); // C4
+                    osc.frequency.setValueAtTime(329.63, now + 0.1); // E4
+                    osc.frequency.setValueAtTime(392.00, now + 0.2); // G4
+                    osc.frequency.setValueAtTime(523.25, now + 0.3); // C5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } 
+                else if (type === 'collect') {
+                    // 아이템 획득음: 청량한 뿅~ 소리
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now); // D5
+                    osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.15); // D6
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } 
+                else if (type === 'hit') {
+                    // 충격음/폭발음: 콰쾅 소리
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(30, now + 0.4);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+                else if (type === 'levelup') {
+                    // 레벨업: 빠바밤!
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(440.00, now); // A4
+                    osc.frequency.setValueAtTime(554.37, now + 0.1); // C#5
+                    osc.frequency.setValueAtTime(659.25, now + 0.2); // E5
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+            } catch (err) {
+                // 오디오 블락/에러 방지
+            }
+        }
+
+
+        /* ==================== 2. 핵심 게임 로직 ==================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 게임 상태 설정
+        let gameRunning = false;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('evader_highscore') || '0', 10);
+        let stage = 1;
+        let nextStageThreshold = 100; // 스테이지 업 기준 점수
+
+        // 플레이어 우주선 정보
+        const player = {
+            x: 0,
+            y: 0,
+            width: 32,
+            height: 32,
+            speed: 6.5,
+            targetX: null, // 모바일 드래그/마우스 이동용 목적지
+            color: '#3b82f6'
+        };
+
+        // 게임 요소 오브젝트 배열
+        let obstacles = [];
+        let items = [];
+
+        // 발생 빈도 프레임 조절 변수
+        let obstacleSpawnRate = 50; // 낮을수록 자주 발생
+        let itemSpawnRate = 90;
+        let frameCount = 0;
+
+        // 키 상태 입력 감지
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false,
+            KeyA: false,
+            KeyD: false
+        };
+
+        // 초기 최고점수 뷰 반영
+        document.getElementById('high-score-val').innerText = highScore + " KB";
+
+        // 캔버스 크기 동적 조절 및 해상도 선명화
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            // 고해상도 모니터 대응 레티나 디스플레이 기법
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            // 가상 폭/높이 정의 (300 x 400 비율 고정 매핑)
+            canvas.virtualWidth = 300;
+            canvas.virtualHeight = 400;
+
+            // 플레이어 리셋 포지션
+            player.x = canvas.virtualWidth / 2 - player.width / 2;
+            player.y = canvas.virtualHeight - 55;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+
+        /* ==================== 3. 이벤트 리스너 등록 ==================== */
+        
+        // 키보드 핸들러
+        window.addEventListener('keydown', (e) => {
+            if (e.code in keys) {
+                keys[e.code] = true;
+                initAudio(); // 첫 키 입력 시 브라우저 오디오 보안 해제용
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code in keys) keys[e.code] = false;
+        });
+
+        // 모바일 터치 전용 버튼 리스너
+        const ctrlLeft = document.getElementById('ctrl-left');
+        const ctrlRight = document.getElementById('ctrl-right');
+
+        let isPressingLeft = false;
+        let isPressingRight = false;
+
+        ctrlLeft.addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); isPressingLeft = true; });
+        ctrlLeft.addEventListener('touchend', () => { isPressingLeft = false; });
+        ctrlLeft.addEventListener('mousedown', () => { initAudio(); isPressingLeft = true; });
+        ctrlLeft.addEventListener('mouseup', () => { isPressingLeft = false; });
+
+        ctrlRight.addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); isPressingRight = true; });
+        ctrlRight.addEventListener('touchend', () => { isPressingRight = false; });
+        ctrlRight.addEventListener('mousedown', () => { initAudio(); isPressingRight = true; });
+        ctrlRight.addEventListener('mouseup', () => { isPressingRight = false; });
+
+        // 화면 직접 드래그/마우스 이동 조작 핸들러 (Consistent Interactions)
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            initAudio();
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            const touchX = e.touches[0].clientX - rect.left;
+            // 좌표 비율 변환
+            const scaleX = canvas.virtualWidth / rect.width;
+            player.targetX = touchX * scaleX - player.width / 2;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const scaleX = canvas.virtualWidth / rect.width;
+            player.targetX = mouseX * scaleX - player.width / 2;
+        });
+
+
+        /* ==================== 4. 게임 라이프사이클 함수 ==================== */
+
+        function startGame() {
+            initAudio();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            
+            // 상태 값 초기화
+            score = 0;
+            stage = 1;
+            nextStageThreshold = 100;
+            obstacleSpawnRate = 50;
+            obstacles = [];
+            items = [];
+            frameCount = 0;
+            player.targetX = null;
+            
+            player.x = canvas.virtualWidth / 2 - player.width / 2;
+
+            updateScoreUI();
+            
+            gameRunning = true;
+            playSound('start');
+            gameLoop();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            playSound('hit');
+
+            // 로컬 스토리지에 고득점 기록 저장
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('evader_highscore', highScore);
+                document.getElementById('high-score-val').innerText = highScore + " KB";
+            }
+
+            document.getElementById('final-score').innerText = score + " KB";
+            document.getElementById('gameover-screen').classList.remove('hidden');
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-val').innerText = score + " KB";
+            document.getElementById('stage-val').innerText = stage;
+        }
+
+        // 장애물 생성 클래스
+        class Obstacle {
+            constructor() {
+                this.width = Math.random() * 20 + 15;
+                this.height = Math.random() * 20 + 15;
+                this.x = Math.random() * (canvas.virtualWidth - this.width);
+                this.y = -this.height;
+                // 난이도 상승에 따른 가속 구현
+                this.speed = Math.random() * 2 + 2 + (stage * 0.6);
+                this.rotAngle = 0;
+                this.rotSpeed = Math.random() * 0.05 - 0.025;
+            }
+            update() {
+                this.y += this.speed;
+                this.rotAngle += this.rotSpeed;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width/2, this.y + this.height/2);
+                ctx.rotate(this.rotAngle);
+                
+                // 장애물 빨간 네온 박스 렌더링
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ef4444';
+                ctx.strokeStyle = '#f87171';
+                ctx.lineWidth = 2;
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
+                
+                ctx.beginPath();
+                // 오각형 모양의 변형 장애물 디자인
+                ctx.moveTo(0, -this.height/2);
+                ctx.lineTo(this.width/2, -this.height/4);
+                ctx.lineTo(this.width/3, this.height/2);
+                ctx.lineTo(-this.width/3, this.height/2);
+                ctx.lineTo(-this.width/2, -this.height/4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+        }
+
+        // 아이템 생성 클래스
+        class Item {
+            constructor() {
+                this.size = 14;
+                this.x = Math.random() * (canvas.virtualWidth - this.size);
+                this.y = -this.size;
+                this.speed = 2.5;
+                this.pulse = 0;
+            }
+            update() {
+                this.y += this.speed;
+                this.pulse += 0.1;
+            }
+            draw() {
+                ctx.save();
+                ctx.shadowBlur = 12 + Math.sin(this.pulse) * 4;
+                ctx.shadowColor = '#10b981';
+                ctx.fillStyle = '#34d399';
+                
+                // 데이터 다이아몬드 아이콘 모양 그리기
+                ctx.beginPath();
+                ctx.moveTo(this.x + this.size/2, this.y);
+                ctx.lineTo(this.x + this.size, this.y + this.size/2);
+                ctx.lineTo(this.x + this.size/2, this.y + this.size);
+                ctx.lineTo(this.x, this.y + this.size/2);
+                ctx.closePath();
+                ctx.fill();
+
+                // 중앙 십자 코어 그리기
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(this.x + this.size/2, this.y + 2);
+                ctx.lineTo(this.x + this.size/2, this.y + this.size - 2);
+                ctx.moveTo(this.x + 2, this.y + this.size/2);
+                ctx.lineTo(this.x + this.size - 2, this.y + this.size/2);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+
+        /* ==================== 5. 대망의 메인 게임 루프 ==================== */
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            // 1. 화면 초기 청소
+            ctx.clearRect(0, 0, canvas.virtualWidth, canvas.virtualHeight);
+
+            // 2. 가상 격자 배경선 그리기 (미래지향적 효과)
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.3)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.virtualWidth; i += 25) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.virtualHeight);
+                ctx.stroke();
+            }
+            for (let j = 0; j < canvas.virtualHeight; j += 25) {
+                ctx.beginPath();
+                ctx.moveTo(0, j);
+                ctx.lineTo(canvas.virtualWidth, j);
+                ctx.stroke();
+            }
+
+            // 3. 우주선 플레이어 이동 연산
+            if (player.targetX !== null) {
+                // 마우스 및 터치 드래그 위치로 스무스하게 보간 이동 (Lerp 기법)
+                player.x += (player.targetX - player.x) * 0.25;
+            } else {
+                // 키보드 또는 하단 터치 버튼 감지 이동
+                if (keys.ArrowLeft || keys.KeyA || isPressingLeft) {
+                    player.x -= player.speed;
+                }
+                if (keys.ArrowRight || keys.KeyD || isPressingRight) {
+                    player.x += player.speed;
+                }
+            }
+
+            // 4. 우주선 경계선 충돌 제어 (벽 밖으로 나가지 못하게 제한)
+            if (player.x < 0) player.x = 0;
+            if (player.x > canvas.virtualWidth - player.width) {
+                player.x = canvas.virtualWidth - player.width;
+            }
+
+            // 5. 플레이어 우주선 드로잉 (네온 블루)
+            ctx.save();
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#3b82f6';
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 2;
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+
+            ctx.beginPath();
+            // 전투기 형태의 입체 모양 그리기
+            ctx.moveTo(player.x + player.width/2, player.y); // 코 끝
+            ctx.lineTo(player.x + player.width, player.y + player.height * 0.8); // 오른쪽 뒤 날개
+            ctx.lineTo(player.x + player.width * 0.8, player.y + player.height * 0.7);
+            ctx.lineTo(player.x + player.width * 0.2, player.y + player.height * 0.7);
+            ctx.lineTo(player.x, player.y + player.height * 0.8); // 왼쪽 뒤 날개
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 부스터 네온 플레임 그리기
+            ctx.shadowColor = '#a855f7';
+            ctx.fillStyle = '#c084fc';
+            ctx.beginPath();
+            ctx.moveTo(player.x + player.width * 0.4, player.y + player.height * 0.75);
+            ctx.lineTo(player.x + player.width * 0.5, player.y + player.height * (0.9 + Math.random() * 0.15));
+            ctx.lineTo(player.x + player.width * 0.6, player.y + player.height * 0.75);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+
+            // 6. 장애물 생성 및 관리 루프
+            frameCount++;
+            if (frameCount % obstacleSpawnRate === 0) {
+                obstacles.push(new Obstacle());
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].update();
+                obstacles[i].draw();
+
+                // 화면 탈출 시 배열 제거
+                if (obstacles[i].y > canvas.virtualHeight) {
+                    obstacles.splice(i, 1);
+                    continue;
+                }
+
+                // 충돌 검사 (Bounding Box 기법)
+                const obs = obstacles[i];
+                if (
+                    player.x < obs.x + obs.width &&
+                    player.x + player.width > obs.x &&
+                    player.y < obs.y + obs.height &&
+                    player.y + player.height > obs.y
+                ) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // 7. 데이터 아이템 생성 및 관리 루프
+            if (frameCount % itemSpawnRate === 0) {
+                items.push(new Item());
+            }
+
+            for (let j = items.length - 1; j >= 0; j--) {
+                items[j].update();
+                items[j].draw();
+
+                if (items[j].y > canvas.virtualHeight) {
+                    items.splice(j, 1);
+                    continue;
+                }
+
+                // 아이템 획득 검사
+                const it = items[j];
+                if (
+                    player.x < it.x + it.size &&
+                    player.x + player.width > it.x &&
+                    player.y < it.y + it.size &&
+                    player.y + player.height > it.y
+                ) {
+                    // 점수 획득!
+                    items.splice(j, 1);
+                    score += 10;
+                    playSound('collect');
+
+                    // 난이도 상승 체크 (스테이지 진화)
+                    if (score >= nextStageThreshold) {
+                        stage++;
+                        nextStageThreshold += 120;
+                        obstacleSpawnRate = Math.max(15, obstacleSpawnRate - 8); // 방해 공작 빨라짐
+                        playSound('levelup');
+                    }
+                    
+                    updateScoreUI();
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ==================== 6. 오버레이 제어 버튼 바인딩 ==================== */
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+    </script>
+</body>
+</html>
